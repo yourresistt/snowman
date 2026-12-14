@@ -15,38 +15,55 @@
     --accent-text: var(--tg-theme-button-text-color, #fff);
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { overscroll-behavior: none; }
   body { margin: 0; background: var(--bg); color: var(--text);
          font: 15px/1.4 -apple-system, "Segoe UI", Roboto, "DejaVu Sans", sans-serif; }
-  .wrap { max-width: 520px; margin: 0 auto; padding: 14px 14px 90px; }
+  .wrap { max-width: 520px; margin: 0 auto; padding: 14px 12px 90px; }
   h1 { font-size: 19px; margin: 2px 0 4px; }
   .hint { color: var(--hint); font-size: 13px; margin: 0 0 12px; }
-  .tabs { display: flex; gap: 8px; margin-bottom: 14px; }
-  .tab { flex: 1; padding: 11px 8px; border-radius: 12px; border: 0; background: var(--card); color: var(--text);
-         font-size: 15px; font-weight: 600; }
+  .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 12px; }
+  .tab { padding: 10px 4px; border-radius: 12px; border: 0; background: var(--card); color: var(--text);
+         font-size: 14px; font-weight: 600; }
   .tab.on { background: var(--accent); color: var(--accent-text); }
-  .card { background: var(--card); border-radius: 16px; padding: 14px; margin-bottom: 12px; }
-  label { display: block; font-size: 13px; color: var(--hint); margin-bottom: 6px; }
+  .card { background: var(--card); border-radius: 16px; padding: 12px; margin-bottom: 10px; }
+  label, .lbl { display: block; font-size: 13px; color: var(--hint); margin-bottom: 8px; }
   input[type=text] { width: 100%; font-size: 18px; padding: 11px 12px; border-radius: 10px; border: 2px solid transparent;
                      background: var(--bg); color: var(--text); outline: none; }
   input[type=text]:focus { border-color: var(--accent); }
   .count { text-align: right; font-size: 12px; color: var(--hint); margin-top: 4px; }
-  .swatches { display: flex; flex-wrap: wrap; gap: 9px; }
-  .sw { width: 36px; height: 36px; border-radius: 50%; border: 3px solid rgba(255,255,255,.15); padding: 0; }
+  .swatches { display: flex; flex-wrap: wrap; gap: 8px; }
+  .sw { width: 34px; height: 34px; border-radius: 50%; border: 3px solid rgba(255,255,255,.15); padding: 0; position: relative; }
   .sw.on { border-color: var(--text); transform: scale(1.12); }
   .sw.eraser { background: repeating-conic-gradient(#ccc 0 25%, #fff 0 50%) 50% / 12px 12px; }
+  .sw.custom { background: conic-gradient(red, yellow, lime, cyan, blue, magenta, red); overflow: hidden; }
+  .sw.custom input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; border: 0; padding: 0; }
   .preview { display: flex; justify-content: center; padding: 14px 0 4px; }
   .chip { background: #fff; border-radius: 12px; padding: 7px 12px; font-weight: 700; font-size: 20px;
           box-shadow: 0 3px 8px rgba(0,0,0,.35); min-height: 42px; font-family: "DejaVu Sans", Verdana, sans-serif; }
-  #grid { display: block; margin: 0 auto; touch-action: none; border-radius: 10px; background: #e8f0fc; }
-  .tools { display: flex; gap: 8px; margin-top: 10px; }
-  .tool { flex: 1; padding: 9px; border-radius: 10px; border: 0; background: var(--bg); color: var(--text); font-size: 14px; }
+  .board { display: block; width: 100%; aspect-ratio: 1 / 1; touch-action: none; border-radius: 12px;
+           background-color: #dfe7f5;
+           background-image: linear-gradient(45deg, #d3ddef 25%, transparent 25%, transparent 75%, #d3ddef 75%),
+                             linear-gradient(45deg, #d3ddef 25%, transparent 25%, transparent 75%, #d3ddef 75%);
+           background-size: 24px 24px; background-position: 0 0, 12px 12px; }
+  .row { display: grid; gap: 6px; margin-top: 8px; }
+  .row.c3 { grid-template-columns: repeat(3, 1fr); }
+  .row.c4 { grid-template-columns: repeat(4, 1fr); }
+  .tool { padding: 9px 4px; border-radius: 10px; border: 0; background: var(--bg); color: var(--text); font-size: 13px;
+          white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .tool.on { outline: 2px solid var(--accent); }
+  .size { display: flex; align-items: center; justify-content: center; gap: 6px; }
+  .dot { display: inline-block; background: var(--text); border-radius: 50%; }
+  .ink { margin-top: 10px; display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--hint); }
+  .inkbar { flex: 1; height: 8px; border-radius: 4px; background: var(--bg); overflow: hidden; }
+  .inkbar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #4fd1c5, #4f8cff, #b16cff);
+              transition: width .15s; }
+  .ink.low .inkbar i { background: #ff6b6b; }
   #scene { display: block; width: 100%; touch-action: none; border-radius: 14px; }
   .status { margin: 10px 0 0; font-size: 14px; text-align: center; min-height: 20px; }
   .ok { color: #5ad67d; } .bad { color: #ff6b6b; }
-  .fallback { position: fixed; left: 14px; right: 14px; bottom: 14px; padding: 14px; border: 0; border-radius: 12px;
+  .fallback { position: fixed; left: 12px; right: 12px; bottom: 12px; padding: 14px; border: 0; border-radius: 12px;
               background: var(--accent); color: var(--accent-text); font-size: 16px; font-weight: 700; display: none; }
-  .hidden { display: none; }
+  .hidden { display: none !important; }
   .legend { display: flex; gap: 14px; justify-content: center; font-size: 12px; color: var(--hint); margin-top: 8px; }
   .legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -2px; margin-right: 4px; }
 </style>
@@ -56,12 +73,14 @@
   <!-- шаг 1 -->
   <section id="step1">
     <h1>☃️ Твой стикер для снеговика</h1>
-    <p class="hint">Сделай надпись или нарисуй картинку. Потом выберешь, куда её прилепить.</p>
+    <p class="hint">Напиши надпись или нарисуй что хочешь. Потом выберешь, куда прилепить.</p>
     <div class="tabs">
       <button class="tab on" data-tab="text">✍️ Надпись</button>
-      <button class="tab" data-tab="pixel">🎨 Рисунок</button>
+      <button class="tab" data-tab="draw">🖌 Рисунок</button>
+      <button class="tab" data-tab="pixel">👾 Пиксели</button>
     </div>
 
+    <!-- надпись -->
     <div id="textPane">
       <div class="card">
         <label for="txt">Надпись</label>
@@ -69,16 +88,35 @@
         <div class="count"><span id="cnt">0</span>/<span id="max">16</span></div>
       </div>
       <div class="card">
-        <label>Цвет</label>
+        <span class="lbl">Цвет</span>
         <div class="swatches" id="textColors"></div>
         <div class="preview"><div class="chip" id="chip">Твой ник</div></div>
       </div>
     </div>
 
+    <!-- свободный рисунок -->
+    <div id="drawPane" class="hidden">
+      <div class="card">
+        <canvas id="pad" class="board"></canvas>
+        <div class="row c3" id="sizes"></div>
+        <div class="row c3">
+          <button class="tool" id="drawEraser">🧽 Ластик</button>
+          <button class="tool" id="drawUndo">↩️ Назад</button>
+          <button class="tool" id="drawClear">🗑 Очистить</button>
+        </div>
+        <div class="ink" id="ink"><span>🖌 Краска</span><span class="inkbar"><i id="inkFill"></i></span><span id="inkPct">100%</span></div>
+      </div>
+      <div class="card">
+        <span class="lbl">Цвет (радужный кружок — любой свой)</span>
+        <div class="swatches" id="drawColors"></div>
+      </div>
+    </div>
+
+    <!-- пиксели 16×16 -->
     <div id="pixelPane" class="hidden">
       <div class="card">
-        <canvas id="grid"></canvas>
-        <div class="tools">
+        <canvas id="grid" class="board"></canvas>
+        <div class="row c4">
           <button class="tool on" id="toolPen">✏️ Кисть</button>
           <button class="tool" id="toolFill">🪣 Заливка</button>
           <button class="tool" id="toolUndo">↩️ Назад</button>
@@ -86,7 +124,7 @@
         </div>
       </div>
       <div class="card">
-        <label>Цвет (последний кружок — ластик)</label>
+        <span class="lbl">Цвет (последний кружок — ластик)</span>
         <div class="swatches" id="pixelColors"></div>
       </div>
     </div>
@@ -108,12 +146,14 @@
 (() => {
   const tg = window.Telegram && window.Telegram.WebApp;
   const inTelegram = !!(tg && tg.initData);
-  if (tg) { tg.ready(); tg.expand(); }
+  if (tg) { tg.ready(); tg.expand(); try { tg.disableVerticalSwipes && tg.disableVerticalSwipes(); } catch (e) {} }
+  const $ = id => document.getElementById(id);
+  const haptic = () => { try { tg && tg.HapticFeedback && tg.HapticFeedback.selectionChanged(); } catch (e) {} };
 
-  // ---------- данные от бота ----------
+  // ---------- настройки от бота ----------
   let cfg = {s: 4, o: [], b: [[0,0,800,125],[322,222,156,140]], c: ["#e53935","#fb8c00","#fdd835","#43a047","#1e88e5",
     "#3949ab","#8e24aa","#d81b60","#6d4c41","#212121","#90a4ae","#ffffff"], t: [0,1,3,4,5,6,7,8,9,10], m: 16, n: 6,
-    w: 800, h: 1000, f: 22, th: 38, pc: 6, pp: 4};
+    w: 800, h: 1000, f: 22, th: 38, pc: 6, pp: 4, ds: 0.58594, dz: [4, 9, 16], du: 256};
   try {
     const d = new URLSearchParams(location.search).get("d");
     if (d) {
@@ -122,18 +162,13 @@
       cfg = Object.assign(cfg, JSON.parse(new TextDecoder().decode(Uint8Array.from(bin, ch => ch.charCodeAt(0)))));
     }
   } catch (e) { console.warn("bad payload", e); }
-  const PAL = cfg.c, W = cfg.w, H = cfg.h, GAP = 8;
+  const PAL = cfg.c, W = cfg.w, H = cfg.h, GAP = 8, DU = cfg.du;
+  const BUDGET = 3700;  // столько символов рисунка помещается в сообщение Telegram
 
-  // ---------- состояние ----------
-  let mode = "text", step = 1;
+  let mode = "text", step = 1, pos = null;
+
+  // ================= надпись =================
   let textColor = cfg.t.includes(4) ? 4 : cfg.t[0];
-  let pen = 4, tool = "pen";
-  const pixels = new Array(256).fill(-1);
-  const history = [];
-  let pos = null;            // центр стикера на сцене
-  const $ = id => document.getElementById(id);
-
-  // ---------- шаг 1: надпись ----------
   $("max").textContent = cfg.m;
   $("txt").maxLength = cfg.m;
   const allowed = /^[A-Za-zА-Яа-яЁёІіЇїЄєҐґ0-9 _\-.!?,:()]*$/;
@@ -144,29 +179,145 @@
     $("chip").textContent = v || "Твой ник";
     updateMain();
   });
-  function swatches(el, list, current, onPick, eraser) {
+  function swatches(el, list, current, onPick, extra) {
     el.innerHTML = "";
-    list.forEach(idx => {
+    list.forEach(item => {
       const b = document.createElement("button");
-      b.className = "sw" + (idx === current() ? " on" : "");
-      if (idx === -1 && eraser) b.classList.add("eraser"); else b.style.background = PAL[idx];
-      b.onclick = () => { onPick(idx); swatches(el, list, current, onPick, eraser); haptic(); };
+      b.className = "sw" + (item === current() ? " on" : "");
+      if (item === -1) b.classList.add("eraser"); else b.style.background = typeof item === "number" ? PAL[item] : item;
+      b.onclick = () => { onPick(item); swatches(el, list, current, onPick, extra); haptic(); };
       el.appendChild(b);
     });
+    if (extra) extra(el);
   }
   const paintText = () => { $("chip").style.color = PAL[textColor]; };
   swatches($("textColors"), cfg.t, () => textColor, i => { textColor = i; paintText(); });
   paintText();
 
-  // ---------- шаг 1: рисунок 16×16 ----------
+  // ================= свободный рисунок =================
+  const pad = $("pad"), pctx = pad.getContext("2d");
+  const layer = document.createElement("canvas"), lctx = layer.getContext("2d");
+  let strokes = [], cur = null, drawColor = "#1e88e5", sizeIdx = 1, erasing = false;
+  const B64 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
+  const enc = v => { const n = Math.max(0, Math.min(4095, Math.round(v * 16))); return B64[n >> 6] + B64[n & 63]; };
+  const strokeLen = st => (st.c === "-" ? 1 : 6) + 4 + st.p.length * 4 + 1;
+  const usedInk = () => strokes.reduce((a, st) => a + strokeLen(st), 0) + (cur ? strokeLen(cur) : 0);
+  function encodeDrawing() {
+    return strokes.map(st => `${st.c === "-" ? "-" : st.c.slice(1)},${st.s},` + st.p.map(([x, y]) => enc(x) + enc(y)).join("")).join(";");
+  }
+  function sizePad() {
+    const px = Math.round(pad.clientWidth * (window.devicePixelRatio || 1));
+    if (px && pad.width !== px) { pad.width = pad.height = layer.width = layer.height = px; renderPad(); }
+  }
+  function paintStrokes(ctx, list, scale, dx = 0, dy = 0) {
+    ctx.lineCap = "round"; ctx.lineJoin = "round";
+    list.forEach(st => {
+      ctx.globalCompositeOperation = st.c === "-" ? "destination-out" : "source-over";
+      ctx.strokeStyle = ctx.fillStyle = st.c === "-" ? "#000" : st.c;
+      ctx.lineWidth = cfg.dz[st.s] * scale;
+      if (st.p.length === 1) {
+        ctx.beginPath(); ctx.arc((st.p[0][0] - dx) * scale, (st.p[0][1] - dy) * scale, ctx.lineWidth / 2, 0, 7); ctx.fill();
+      } else {
+        ctx.beginPath(); ctx.moveTo((st.p[0][0] - dx) * scale, (st.p[0][1] - dy) * scale);
+        for (let i = 1; i < st.p.length; i++) ctx.lineTo((st.p[i][0] - dx) * scale, (st.p[i][1] - dy) * scale);
+        ctx.stroke();
+      }
+    });
+    ctx.globalCompositeOperation = "source-over";
+  }
+  function renderPad() {
+    lctx.clearRect(0, 0, layer.width, layer.height);
+    paintStrokes(lctx, cur ? strokes.concat([cur]) : strokes, layer.width / DU);
+    pctx.clearRect(0, 0, pad.width, pad.height);
+    pctx.drawImage(layer, 0, 0);
+    const pct = Math.max(0, Math.round(100 - usedInk() / BUDGET * 100));
+    $("inkFill").style.width = pct + "%"; $("inkPct").textContent = pct + "%";
+    $("ink").classList.toggle("low", pct < 15);
+  }
+  function padPoint(ev) {
+    const r = pad.getBoundingClientRect();
+    return [Math.max(0, Math.min(DU, (ev.clientX - r.left) / r.width * DU)), Math.max(0, Math.min(DU, (ev.clientY - r.top) / r.height * DU))];
+  }
+  function simplify(pts, eps) {  // упрощаем линию, чтобы меньше тратить краски
+    if (pts.length < 3) return pts;
+    let maxD = 0, idx = 0; const [a, b] = [pts[0], pts[pts.length - 1]];
+    const dx = b[0] - a[0], dy = b[1] - a[1], len = Math.hypot(dx, dy);
+    for (let i = 1; i < pts.length - 1; i++) {
+      const d = len < 1e-6 ? Math.hypot(pts[i][0] - a[0], pts[i][1] - a[1])   // замкнутая линия
+        : Math.abs(dy * pts[i][0] - dx * pts[i][1] + b[0] * a[1] - b[1] * a[0]) / len;
+      if (d > maxD) { maxD = d; idx = i; }
+    }
+    if (maxD <= eps) return [a, b];
+    return simplify(pts.slice(0, idx + 1), eps).slice(0, -1).concat(simplify(pts.slice(idx), eps));
+  }
+  let inkWarned = false;
+  pad.addEventListener("pointerdown", ev => {
+    if (usedInk() + 20 > BUDGET) { flashInk(); return; }
+    pad.setPointerCapture(ev.pointerId);
+    cur = {c: erasing ? "-" : drawColor, s: sizeIdx, p: [padPoint(ev)]};
+    renderPad();
+  });
+  pad.addEventListener("pointermove", ev => {
+    if (!cur) return;
+    const p = padPoint(ev), last = cur.p[cur.p.length - 1];
+    if (Math.hypot(p[0] - last[0], p[1] - last[1]) < 1.6) return;
+    if (usedInk() + 4 > BUDGET) { flashInk(); return; }
+    cur.p.push(p); renderPad();
+  });
+  const endStroke = () => {
+    if (!cur) return;
+    cur.p = simplify(cur.p, 0.7);
+    strokes.push(cur); cur = null; renderPad(); updateMain();
+  };
+  ["pointerup", "pointercancel"].forEach(t => pad.addEventListener(t, endStroke));
+  function flashInk() {
+    if (!inkWarned) { inkWarned = true; try { tg && tg.showAlert ? tg.showAlert("Краска закончилась 🎨 Можно отменить что-нибудь кнопкой «Назад».") : null; } catch (e) {} }
+    $("ink").animate([{transform: "scale(1)"}, {transform: "scale(1.05)"}, {transform: "scale(1)"}], 300);
+  }
+  // размеры кисти
+  cfg.dz.forEach((w, i) => {
+    const b = document.createElement("button");
+    b.className = "tool size" + (i === sizeIdx ? " on" : "");
+    const d = 4 + i * 5;
+    b.innerHTML = `<span class="dot" style="width:${d}px;height:${d}px"></span> ${["Тонкая", "Средняя", "Толстая"][i] || ""}`;
+    b.onclick = () => { sizeIdx = i; [...$("sizes").children].forEach((x, k) => x.classList.toggle("on", k === i)); haptic(); };
+    $("sizes").appendChild(b);
+  });
+  $("drawEraser").onclick = () => { erasing = !erasing; $("drawEraser").classList.toggle("on", erasing); haptic(); };
+  $("drawUndo").onclick = () => { strokes.pop(); inkWarned = false; renderPad(); updateMain(); };
+  $("drawClear").onclick = () => { if (strokes.length && confirm("Стереть весь рисунок?")) { strokes = []; inkWarned = false; renderPad(); updateMain(); } };
+  const drawList = PAL.slice();
+  function drawSwatches() {
+    swatches($("drawColors"), drawList, () => erasing ? null : drawColor, c => { drawColor = c; erasing = false; $("drawEraser").classList.remove("on"); },
+      el => {
+        const b = document.createElement("label");
+        b.className = "sw custom" + (!drawList.includes(drawColor) ? " on" : "");
+        const inp = document.createElement("input"); inp.type = "color"; inp.value = drawColor;
+        inp.oninput = () => { drawColor = inp.value; erasing = false; $("drawEraser").classList.remove("on"); };
+        inp.onchange = () => drawSwatches();
+        b.appendChild(inp); el.appendChild(b);
+      });
+  }
+  drawSwatches();
+  const drawBounds = list => {
+    let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+    list.forEach(st => { if (st.c === "-") return; const w = cfg.dz[st.s] / 2;
+      st.p.forEach(([x, y]) => { x0 = Math.min(x0, x - w); y0 = Math.min(y0, y - w); x1 = Math.max(x1, x + w); y1 = Math.max(y1, y + w); }); });
+    if (x1 < 0) return [0, 0, 20, 20];
+    return [Math.max(0, x0), Math.max(0, y0), Math.min(DU, x1), Math.min(DU, y1)];
+  };
+
+  // ================= пиксели 16×16 =================
   const grid = $("grid"), g = grid.getContext("2d");
-  const side = Math.min(320, document.body.clientWidth - 56);
-  const dpr = window.devicePixelRatio || 1;
-  grid.style.width = grid.style.height = side + "px";
-  grid.width = grid.height = Math.round(side * dpr);
+  let pen = 4, tool = "pen";
+  const pixels = new Array(256).fill(-1), history = [];
+  function sizeGrid() {
+    const px = Math.round(grid.clientWidth * (window.devicePixelRatio || 1));
+    if (px && grid.width !== px) { grid.width = grid.height = px; drawGrid(); }
+  }
   function drawGrid() {
     const c = grid.width / 16;
-    g.fillStyle = "#e8f0fc"; g.fillRect(0, 0, grid.width, grid.height);
+    g.clearRect(0, 0, grid.width, grid.height);
     for (let i = 0; i < 256; i++) {
       if (pixels[i] < 0) continue;
       g.fillStyle = PAL[pixels[i]];
@@ -194,8 +345,7 @@
       if (y > 0) stack.push(i - 16); if (y < 15) stack.push(i + 16);
     }
   }
-  let drawing = false, lastCell = -1;
-  function line(a, b) {  // закрашиваем все клетки между двумя точками, чтобы линия была без дырок
+  function line(a, b) {
     let x0 = a % 16, y0 = (a / 16) | 0; const x1 = b % 16, y1 = (b / 16) | 0;
     const dx = Math.abs(x1 - x0), dy = -Math.abs(y1 - y0), sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1;
     let err = dx + dy;
@@ -207,47 +357,51 @@
       if (e2 <= dx) { err += dx; y0 += sy; }
     }
   }
+  let painting = false, lastCell = -1;
   grid.addEventListener("pointerdown", ev => {
     const i = cellAt(ev); if (i < 0) return;
     history.push(pixels.slice()); if (history.length > 40) history.shift();
     if (tool === "fill") { fill(i, pen); drawGrid(); updateMain(); haptic(); return; }
-    drawing = true; grid.setPointerCapture(ev.pointerId);
+    painting = true; grid.setPointerCapture(ev.pointerId);
     pixels[i] = pen; lastCell = i; drawGrid(); updateMain();
   });
   grid.addEventListener("pointermove", ev => {
-    if (!drawing) return; const i = cellAt(ev);
+    if (!painting) return; const i = cellAt(ev);
     if (i >= 0 && i !== lastCell) { line(lastCell < 0 ? i : lastCell, i); lastCell = i; drawGrid(); updateMain(); }
   });
-  ["pointerup", "pointercancel"].forEach(t => grid.addEventListener(t, () => { drawing = false; lastCell = -1; }));
+  ["pointerup", "pointercancel"].forEach(t => grid.addEventListener(t, () => { painting = false; lastCell = -1; }));
   const setTool = t => { tool = t; $("toolPen").classList.toggle("on", t === "pen"); $("toolFill").classList.toggle("on", t === "fill"); };
   $("toolPen").onclick = () => setTool("pen");
   $("toolFill").onclick = () => setTool("fill");
   $("toolUndo").onclick = () => { if (history.length) { const h = history.pop(); h.forEach((v, i) => pixels[i] = v); drawGrid(); updateMain(); } };
   $("toolClear").onclick = () => { history.push(pixels.slice()); pixels.fill(-1); drawGrid(); updateMain(); };
-  swatches($("pixelColors"), [...PAL.keys(), -1], () => pen, i => pen = i, true);
-  drawGrid();
-
-  // ---------- вкладки ----------
-  document.querySelectorAll(".tab").forEach(t => t.onclick = () => {
-    mode = t.dataset.tab;
-    document.querySelectorAll(".tab").forEach(x => x.classList.toggle("on", x === t));
-    $("textPane").classList.toggle("hidden", mode !== "text");
-    $("pixelPane").classList.toggle("hidden", mode !== "pixel");
-    updateMain();
-  });
-
-  // ---------- стикер: размер и картинка ----------
-  const scene = $("scene"), sc = scene.getContext("2d");
-  const FONT = `bold ${cfg.f}px "DejaVu Sans", Verdana, sans-serif`;
-  function bounds() {  // границы закрашенного: рисунок без фона занимает только своё место
+  swatches($("pixelColors"), [...PAL.keys(), -1], () => pen, i => pen = i);
+  const pixBounds = () => {
     let x0 = 16, y0 = 16, x1 = -1, y1 = -1;
     pixels.forEach((p, i) => { if (p < 0) return; const x = i % 16, y = (i / 16) | 0;
       x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); });
     return x1 < 0 ? [0, 0, 15, 15] : [x0, y0, x1, y1];
-  }
+  };
+
+  // ================= вкладки =================
+  document.querySelectorAll(".tab").forEach(t => t.onclick = () => {
+    mode = t.dataset.tab;
+    document.querySelectorAll(".tab").forEach(x => x.classList.toggle("on", x === t));
+    $("textPane").classList.toggle("hidden", mode !== "text");
+    $("drawPane").classList.toggle("hidden", mode !== "draw");
+    $("pixelPane").classList.toggle("hidden", mode !== "pixel");
+    sizePad(); sizeGrid(); updateMain();
+  });
+  window.addEventListener("resize", () => { sizePad(); sizeGrid(); });
+
+  // ================= стикер на сцене =================
+  const scene = $("scene"), sc = scene.getContext("2d");
+  const FONT = `bold ${cfg.f}px "DejaVu Sans", Verdana, sans-serif`;
   function stickerSize() {
-    if (mode === "pixel") { const [x0, y0, x1, y1] = bounds();
+    if (mode === "pixel") { const [x0, y0, x1, y1] = pixBounds();
       return [(x1 - x0 + 1) * cfg.pc + cfg.pp * 2, (y1 - y0 + 1) * cfg.pc + cfg.pp * 2]; }
+    if (mode === "draw") { const [x0, y0, x1, y1] = drawBounds(strokes);
+      return [Math.max(8, Math.ceil((x1 - x0) * cfg.ds)) + cfg.pp * 2, Math.max(8, Math.ceil((y1 - y0) * cfg.ds)) + cfg.pp * 2]; }
     sc.font = FONT;
     return [Math.ceil(sc.measureText($("txt").value.trim()).width * 1.08) + 22, cfg.th];
   }
@@ -269,8 +423,27 @@
     }
     return null;
   }
-
-  // ---------- сцена (упрощённый снеговик) ----------
+  // картинка рисунка-стикера: только нарисованное + белая обводка (как на снеговике)
+  let artCache = null;
+  function stickerArt() {
+    const [w, h] = stickerSize();
+    const art = document.createElement("canvas"); art.width = w; art.height = h;
+    const a = art.getContext("2d"), o = cfg.pp;
+    if (mode === "draw") {
+      const [bx, by] = drawBounds(strokes);
+      a.save(); a.translate(o, o); paintStrokes(a, strokes, cfg.ds, bx, by); a.restore();
+    } else {
+      const [bx, by] = pixBounds(), c = cfg.pc;
+      pixels.forEach((p, i) => { if (p >= 0) { a.fillStyle = PAL[p]; a.fillRect(o + (i % 16 - bx) * c, o + (((i / 16) | 0) - by) * c, c, c); } });
+    }
+    const sil = document.createElement("canvas"); sil.width = w; sil.height = h;
+    const s = sil.getContext("2d"); s.drawImage(art, 0, 0); s.globalCompositeOperation = "source-in"; s.fillStyle = "#fff"; s.fillRect(0, 0, w, h);
+    const out = document.createElement("canvas"); out.width = w; out.height = h;
+    const q = out.getContext("2d");
+    for (let k = 0; k < 12; k++) { const ang = k / 12 * Math.PI * 2; q.drawImage(sil, Math.cos(ang) * 2, Math.sin(ang) * 2); }
+    q.drawImage(art, 0, 0);
+    return out;
+  }
   function ball(x, y, r) {
     const gr = sc.createRadialGradient(x - r * .35, y - r * .4, r * .1, x, y, r);
     gr.addColorStop(0, "#ffffff"); gr.addColorStop(.7, "#eef3fd"); gr.addColorStop(1, "#b9c8e8");
@@ -282,42 +455,37 @@
   }
   function drawSticker(x, y, ok) {
     const [rx, ry, w, h] = rectAt(x, y);
-    if (mode === "pixel") {
-      const [bx, by] = bounds(), c = cfg.pc, o = cfg.pp;
-      const cells = []; pixels.forEach((p, i) => { if (p >= 0) cells.push([rx + o + (i % 16 - bx) * c, ry + o + (((i / 16) | 0) - by) * c, p]); });
-      sc.save(); sc.shadowColor = "rgba(0,0,0,.35)"; sc.shadowBlur = 6; sc.shadowOffsetY = 2; sc.fillStyle = "#fff";
-      cells.forEach(([px, py]) => sc.fillRect(px - 2, py - 2, c + 4, c + 4));   // белая обводка
-      sc.restore();
-      cells.forEach(([px, py, p]) => { sc.fillStyle = PAL[p]; sc.fillRect(px, py, c, c); });
-    } else {
-      sc.save();
-      sc.shadowColor = "rgba(0,0,0,.35)"; sc.shadowBlur = 8; sc.shadowOffsetY = 3;
-      sc.fillStyle = "#fff"; roundRect(rx, ry, w, h, 11); sc.fill();
-      sc.restore();
+    if (mode === "text") {
+      sc.save(); sc.shadowColor = "rgba(0,0,0,.35)"; sc.shadowBlur = 8; sc.shadowOffsetY = 3;
+      sc.fillStyle = "#fff"; roundRect(rx, ry, w, h, 11); sc.fill(); sc.restore();
       sc.font = FONT; sc.fillStyle = PAL[textColor]; sc.textAlign = "center"; sc.textBaseline = "middle";
       sc.fillText($("txt").value.trim(), x, y + 1);
+    } else {
+      sc.save(); sc.shadowColor = "rgba(0,0,0,.35)"; sc.shadowBlur = 6; sc.shadowOffsetY = 2;
+      sc.drawImage(artCache || (artCache = stickerArt()), rx, ry); sc.restore();
     }
     sc.setLineDash([10, 8]); sc.lineWidth = 4; sc.strokeStyle = ok ? "#3ddc6a" : "#ff4757";
     sc.strokeRect(rx - 6, ry - 6, w + 12, h + 12); sc.setLineDash([]);
   }
   function drawScene() {
     const sky = sc.createLinearGradient(0, 0, 0, H);
-    sky.addColorStop(0, "#0e1438"); sky.addColorStop(1, "#3a306e");
+    sky.addColorStop(0, "#0b1033"); sky.addColorStop(.55, "#181a4e"); sky.addColorStop(1, "#462e6e");
     sc.fillStyle = sky; sc.fillRect(0, 0, W, H);
     sc.fillStyle = "#c4d2ec"; sc.beginPath(); sc.ellipse(110, 950, 310, 150, 0, 0, Math.PI * 2); sc.fill();
     sc.beginPath(); sc.ellipse(690, 945, 310, 155, 0, 0, Math.PI * 2); sc.fill();
     sc.fillStyle = "#e8f0fc"; sc.beginPath(); sc.ellipse(400, 1080, 700, 220, 0, 0, Math.PI * 2); sc.fill();
+    // ёлка слева
+    sc.fillStyle = "#1c6a44"; sc.beginPath(); sc.moveTo(105, 575); sc.lineTo(30, 880); sc.lineTo(180, 880); sc.closePath(); sc.fill();
     const s = cfg.s;
     if (s === 0) ball(400, 867, 52);
     if (s >= 1) ball(400, 735, 175);
     if (s >= 2) ball(400, 470, 120);
     if (s >= 3) ball(400, 290, 85);
     if (s >= 4) { sc.fillStyle = "#222"; [[370, 272], [430, 272]].forEach(([x, y]) => { sc.beginPath(); sc.arc(x, y, 10, 0, 7); sc.fill(); }); }
-    sc.fillStyle = "#fff"; sc.font = 'bold 30px "DejaVu Sans", Verdana, sans-serif'; sc.textAlign = "center";
-    sc.textBaseline = "alphabetic"; sc.fillText("Снеговик канала Shlackobl0k", 400, 50);
-    // запретные зоны
+    sc.fillStyle = "#0a0e28"; sc.fillRect(0, 0, W, 112);
+    sc.fillStyle = "#ffe28c"; sc.font = 'bold 28px "DejaVu Sans", Verdana, sans-serif'; sc.textAlign = "center";
+    sc.textBaseline = "alphabetic"; sc.fillText("Народный снеговик", 400, 55);
     cfg.b.forEach(([x, y, w, h]) => { sc.fillStyle = "rgba(255,80,90,.28)"; sc.fillRect(x, y, w, h); });
-    // занятые места
     cfg.o.forEach(([x, y, w, h]) => {
       sc.fillStyle = "rgba(25,35,80,.6)"; roundRect(x, y, w, h, 10); sc.fill();
       sc.setLineDash([6, 5]); sc.strokeStyle = "rgba(255,255,255,.9)"; sc.lineWidth = 2; sc.stroke(); sc.setLineDash([]);
@@ -343,7 +511,6 @@
     drawScene(); updateStatus();
   });
   ["pointerup", "pointercancel"].forEach(t => scene.addEventListener(t, () => { if (drag) haptic(); drag = null; }));
-
   function updateStatus() {
     const ok = pos && placeOk(pos[0], pos[1]);
     $("status").textContent = ok ? "✅ Место свободно" : "❌ Здесь занято или нельзя — подвинь стикер";
@@ -351,14 +518,17 @@
     updateMain();
   }
 
-  // ---------- кнопки и шаги ----------
+  // ================= кнопки и шаги =================
   function readyStep1() {
     if (mode === "text") return $("txt").value.trim().length >= 2;
+    if (mode === "draw") return strokes.some(st => st.c !== "-");
     return pixels.filter(p => p >= 0).length >= cfg.n;
   }
   function mainText() {
-    if (step === 1) return readyStep1() ? "Дальше: выбрать место →"
-      : (mode === "text" ? "Напиши хотя бы 2 символа" : `Закрась хотя бы ${cfg.n} клеток`);
+    if (step === 1) {
+      if (readyStep1()) return "Дальше: выбрать место →";
+      return mode === "text" ? "Напиши хотя бы 2 символа" : mode === "draw" ? "Нарисуй что-нибудь 🖌" : `Закрась хотя бы ${cfg.n} клеток`;
+    }
     return pos && placeOk(pos[0], pos[1]) ? "📌 Прилепить сюда" : "Место занято";
   }
   function canGo() { return step === 1 ? readyStep1() : !!(pos && placeOk(pos[0], pos[1])); }
@@ -381,26 +551,27 @@
     if (tg && tg.BackButton) n === 2 ? tg.BackButton.show() : tg.BackButton.hide();
     if (n === 2) {
       document.activeElement && document.activeElement.blur();
+      artCache = null;
       if (!pos || !placeOk(pos[0], pos[1])) pos = freeSpot(pos ? pos[0] : 400, pos ? pos[1] : 735) || [400, 735];
       drawScene(); updateStatus();
-    }
+    } else { sizePad(); sizeGrid(); }
     window.scrollTo(0, 0);
     updateMain();
   }
   function submit() {
     if (!canGo()) return;
     if (step === 1) { goStep(2); return; }
-    const data = mode === "text"
-      ? {k: "t", t: $("txt").value.trim(), c: textColor, x: pos[0], y: pos[1]}
-      : {k: "p", p: pixels.map(p => p < 0 ? "." : p.toString(36)).join(""), x: pos[0], y: pos[1]};
-    if (inTelegram) { tg.sendData(JSON.stringify(data)); }
-    else { alert("Открой рисовалку из бота в Telegram, чтобы отправить.\n\n" + JSON.stringify(data)); }
+    let data;
+    if (mode === "text") data = {k: "t", t: $("txt").value.trim(), c: textColor, x: pos[0], y: pos[1]};
+    else if (mode === "draw") data = {k: "d", d: encodeDrawing(), x: pos[0], y: pos[1]};
+    else data = {k: "p", p: pixels.map(p => p < 0 ? "." : p.toString(36)).join(""), x: pos[0], y: pos[1]};
+    if (inTelegram) tg.sendData(JSON.stringify(data));
+    else alert("Открой рисовалку из бота в Telegram, чтобы отправить.\n\n" + JSON.stringify(data).slice(0, 300));
   }
-  function haptic() { try { tg && tg.HapticFeedback && tg.HapticFeedback.selectionChanged(); } catch (e) {} }
   if (tg && tg.MainButton) tg.MainButton.onClick(submit);
   if (tg && tg.BackButton) tg.BackButton.onClick(() => goStep(1));
   $("fallbackBtn").onclick = submit;
-  updateMain();
+  sizePad(); sizeGrid(); renderPad(); updateMain();
 })();
 </script>
 </body>
