@@ -145,7 +145,8 @@
 <script>
 (() => {
   const tg = window.Telegram && window.Telegram.WebApp;
-  const inTelegram = !!(tg && tg.initData);
+  // initData пустой, когда рисовалку открыли кнопкой клавиатуры (наш случай), поэтому смотрим на платформу
+  const inTelegram = !!(tg && ((tg.platform && tg.platform !== "unknown") || tg.initData));
   if (tg) { tg.ready(); tg.expand(); try { tg.disableVerticalSwipes && tg.disableVerticalSwipes(); } catch (e) {} }
   const $ = id => document.getElementById(id);
   const haptic = () => { try { tg && tg.HapticFeedback && tg.HapticFeedback.selectionChanged(); } catch (e) {} };
@@ -565,7 +566,10 @@
     if (mode === "text") data = {k: "t", t: $("txt").value.trim(), c: textColor, x: pos[0], y: pos[1]};
     else if (mode === "draw") data = {k: "d", d: encodeDrawing(), x: pos[0], y: pos[1]};
     else data = {k: "p", p: pixels.map(p => p < 0 ? "." : p.toString(36)).join(""), x: pos[0], y: pos[1]};
-    if (inTelegram) tg.sendData(JSON.stringify(data));
+    if (inTelegram) {
+      try { tg.sendData(JSON.stringify(data)); }
+      catch (e) { tg.showAlert ? tg.showAlert("Не получилось отправить 😕 Закрой рисовалку и открой её кнопкой в боте ещё раз.") : alert(e); }
+    }
     else alert("Открой рисовалку из бота в Telegram, чтобы отправить.\n\n" + JSON.stringify(data).slice(0, 300));
   }
   if (tg && tg.MainButton) tg.MainButton.onClick(submit);
