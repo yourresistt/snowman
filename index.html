@@ -141,12 +141,17 @@
   </section>
 </div>
 <button class="fallback" id="fallbackBtn">Дальше</button>
+<div style="text-align:center;font-size:11px;opacity:.4;margin:-70px 0 80px">рисовалка v5</div>
 
 <script>
 (() => {
   const tg = window.Telegram && window.Telegram.WebApp;
-  // initData пустой, когда рисовалку открыли кнопкой клавиатуры (наш случай), поэтому смотрим на платформу
-  const inTelegram = !!(tg && ((tg.platform && tg.platform !== "unknown") || tg.initData));
+  // Открыто ли внутри Telegram. initData пустой, когда рисовалку открыли кнопкой клавиатуры (наш случай),
+  // поэтому проверяем «мостики» Telegram: Desktop/мобильные — TelegramWebviewProxy, Web-версия — окно-родитель.
+  const VERSION = "5";
+  const inTelegram = !!(window.TelegramWebviewProxy || (window.external && "notify" in window.external) ||
+    /tgWebApp/.test(location.hash + location.search) || (tg && ((tg.platform && tg.platform !== "unknown") || tg.initData)) ||
+    window.parent !== window);
   if (tg) { tg.ready(); tg.expand(); try { tg.disableVerticalSwipes && tg.disableVerticalSwipes(); } catch (e) {} }
   const $ = id => document.getElementById(id);
   const haptic = () => { try { tg && tg.HapticFeedback && tg.HapticFeedback.selectionChanged(); } catch (e) {} };
@@ -570,7 +575,8 @@
       try { tg.sendData(JSON.stringify(data)); }
       catch (e) { tg.showAlert ? tg.showAlert("Не получилось отправить 😕 Закрой рисовалку и открой её кнопкой в боте ещё раз.") : alert(e); }
     }
-    else alert("Открой рисовалку из бота в Telegram, чтобы отправить.\n\n" + JSON.stringify(data).slice(0, 300));
+    else alert("Открой рисовалку из бота в Telegram, чтобы отправить.\n(версия " + VERSION + ", платформа: " +
+      (tg ? tg.platform : "нет") + ")");
   }
   if (tg && tg.MainButton) tg.MainButton.onClick(submit);
   if (tg && tg.BackButton) tg.BackButton.onClick(() => goStep(1));
