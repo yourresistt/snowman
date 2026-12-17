@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Расстановка стикеров</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  :root {
+    --bg: var(--tg-theme-bg-color, #10162f);
+    --text: var(--tg-theme-text-color, #fff);
+    --hint: var(--tg-theme-hint-color, #9aa6d1);
+    --card: var(--tg-theme-secondary-bg-color, #1b2347);
+    --accent: var(--tg-theme-button-color, #4f8cff);
+    --accent-text: var(--tg-theme-button-text-color, #fff);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; background: var(--bg); color: var(--text);
+    font: 15px/1.35 -apple-system, "Segoe UI", Roboto, Arial, sans-serif; -webkit-user-select: none; user-select: none; }
+  #top { padding: 8px 12px 4px; font-weight: 700; display: flex; justify-content: space-between; align-items: baseline; }
+  #top small { color: var(--hint); font-weight: 400; font-size: 11px; }
+  #hint { padding: 0 12px 6px; color: var(--hint); font-size: 13px; }
+  #wrap { position: relative; width: 100%; overflow: hidden; }
+  #stage { position: absolute; left: 0; top: 0; transform-origin: 0 0; touch-action: none;
+    background: #1a2350; overflow: hidden; }
+  #bg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }
+  .blk { position: absolute; background: repeating-linear-gradient(45deg, rgba(255,80,80,.25) 0 8px, transparent 8px 16px);
+    border: 2px dashed rgba(255,90,90,.9); pointer-events: none; display: none; }
+  .blk.on { display: block; }
+  .st { position: absolute; transform-origin: 50% 50%; touch-action: none; }
+  .st img { display: block; width: 100%; height: 100%; pointer-events: none; }
+  .st.box { background: rgba(255,255,255,.85); border: 2px solid #5b6aa8; border-radius: 10px; color: #1b2347;
+    font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center; text-align: center;
+    overflow: hidden; padding: 2px; line-height: 1.1; }
+  .st .ring { position: absolute; pointer-events: none; border-radius: 8px; }
+  .st.sel .ring { outline: 3px solid #39d0ff; outline-offset: 2px; box-shadow: 0 0 0 9999px rgba(0,0,0,.0); }
+  .st.bad .ring { outline: 3px dashed #ff5a5a; outline-offset: 2px; }
+  .st.sel.bad .ring { outline: 3px solid #ff5a5a; }
+  #bar { position: fixed; left: 0; right: 0; bottom: 0; background: var(--card); padding: 8px 10px calc(10px + env(safe-area-inset-bottom));
+    box-shadow: 0 -4px 16px rgba(0,0,0,.35); }
+  #sel { font-size: 13px; min-height: 18px; margin-bottom: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #warn { color: #ff8a8a; font-size: 12px; min-height: 16px; margin-bottom: 4px; }
+  .row { display: flex; gap: 6px; margin-bottom: 6px; }
+  button { flex: 1; border: 0; border-radius: 10px; padding: 10px 4px; font-size: 15px; font-weight: 600;
+    background: var(--bg); color: var(--text); }
+  button:disabled { opacity: .4; }
+  #save { width: 100%; background: var(--accent); color: var(--accent-text); font-size: 16px; padding: 12px; }
+  #load { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(10,14,35,.85);
+    font-size: 16px; z-index: 50; text-align: center; padding: 20px; }
+</style>
+</head>
+<body>
+<div id="top">🧩 Расстановка стикеров <small>редактор v1</small></div>
+<div id="hint">Тяни стикер пальцем. Размер — двумя пальцами или кнопками −/+. Красное — налезает (можно, просто подсказка).</div>
+<div id="wrap"><div id="stage"><img id="bg" alt=""></div></div>
+<div id="bar">
+  <div id="sel">Нажми на стикер, чтобы выбрать</div>
+  <div id="warn"></div>
+  <div class="row">
+    <button id="minus" disabled>🔍−</button>
+    <button id="plus" disabled>🔍+</button>
+    <button id="undo" disabled>↺ Вернуть</button>
+  </div>
+  <button id="save" disabled>💾 Сохранить</button>
+</div>
+<div id="load">Загружаю снеговика…</div>
+<script>
+(function () {
+  const tg = window.Telegram && window.Telegram.WebApp;
+  const inTg = !!(tg && (tg.initData || tg.platform && tg.platform !== "unknown" || window.TelegramWebviewProxy || /tgWebApp/.test(location.href)));
+  if (tg) { try { tg.ready(); tg.expand(); if (tg.disableVerticalSwipes) tg.disableVerticalSwipes(); } catch (e) {} }
+
+  const $ = id => document.getElementById(id);
+  const b64 = s => { s = s.replace(/-/g, "+").replace(/_/g, "/"); while (s.length % 4) s += "=";
+    return new TextDecoder().decode(Uint8Array.from(atob(s), c => c.charCodeAt(0))); };
+  const q = new URLSearchParams(location.search);
+  let P;
+  try { P = JSON.parse(b64(q.get("d") || "")); }
+  catch (e) { $("load").textContent = "Нет данных. Открой редактор кнопкой из бота (/snowlayout)."; return; }
+  const src = q.get("src") ? b64(q.get("src")) : null;
+
+  const W = P.w, H = P.h, MIN = P.mn, MAX = P.mx;
+  const stage = $("stage"), wrap = $("wrap");
+  stage.style.width = W + "px"; stage.style.height = H + "px";
+  let K = 1;
+  function fit() {
+    const avail = Math.min(window.innerWidth, 900);
+    K = avail / W;
+    stage.style.transform = `scale(${K})`;
+    wrap.style.height = (H * K) + "px";
+    document.body.style.paddingBottom = ($("bar").offsetHeight + 8) + "px";
+  }
+
+  // запретные зоны (заголовок, лицо)
+  const blks = P.b.map(z => { const d = document.createElement("div"); d.className = "blk";
+    Object.assign(d.style, { left: z[0] + "px", top: z[1] + "px", width: z[2] + "px", height: z[3] + "px" });
+    stage.appendChild(d); return { z, el: d }; });
+
+  // стикеры: [idx, x, y, w, h, scale, label]
+  const S = P.n.map((r, order) => ({ idx: r[0], x: r[1], y: r[2], w: r[3], h: r[4], s0: r[5], s: r[5],
+    x0: r[1], y0: r[2], label: r[6], order, el: null, lw: r[3], lh: r[4] }));
+
+  function make(st, img) {
+    const el = document.createElement("div");
+    el.className = "st" + (img ? "" : " box");
+    if (img) {
+      const im = new Image(); im.src = img; im.draggable = false; el.appendChild(im);
+      st.lw = st.w + 36; st.lh = st.h + 36;      // картинка стикера с полями под рамку
+    } else {
+      el.textContent = st.label; st.lw = st.w; st.lh = st.h;
+    }
+    const ring = document.createElement("div"); ring.className = "ring"; el.appendChild(ring);
+    st.ring = ring; st.el = el; el.dataset.i = st.order;
+    el.style.zIndex = 10 + st.order;
+    stage.appendChild(el); place(st);
+  }
+
+  function rect(st) { const f = st.s / st.s0; const w = st.w * f, h = st.h * f; return [st.x - w / 2, st.y - h / 2, w, h]; }
+  const hit = (a, b) => !(a[0] + a[2] + 4 <= b[0] || b[0] + b[2] + 4 <= a[0] || a[1] + a[3] + 4 <= b[1] || b[1] + b[3] + 4 <= a[1]);
+
+  function place(st) {
+    const f = st.s / st.s0, el = st.el;
+    el.style.width = st.lw + "px"; el.style.height = st.lh + "px";
+    el.style.left = (st.x - st.lw / 2) + "px"; el.style.top = (st.y - st.lh / 2) + "px";
+    el.style.transform = `scale(${f})`;
+    // рамка выделения — по самому стикеру, без полей
+    const pad = (st.lw - st.w) / 2;
+    Object.assign(st.ring.style, { left: pad + "px", top: pad + "px", width: st.w + "px", height: st.h + "px" });
+  }
+
+  function check() {
+    let bad = 0; const zoneOn = blks.map(() => false);
+    S.forEach(a => {
+      const r = rect(a); let isBad = r[0] < 4 || r[1] < 4 || r[0] + r[2] > W - 4 || r[1] + r[3] > H - 4;
+      blks.forEach((b, i) => { if (hit(r, b.z)) { isBad = true; zoneOn[i] = true; } });
+      S.forEach(o => { if (o !== a && hit(r, rect(o))) isBad = true; });
+      a.el.classList.toggle("bad", isBad); if (isBad) bad++;
+    });
+    blks.forEach((b, i) => b.el.classList.toggle("on", zoneOn[i]));
+    $("warn").textContent = bad ? `⚠️ Налезают: ${bad} — можно сохранить и так` : "";
+    const n = changed().length;
+    $("save").disabled = !n; $("save").textContent = n ? `💾 Сохранить (${n})` : "💾 Сохранить";
+    if (tg && tg.enableClosingConfirmation) { try { n ? tg.enableClosingConfirmation() : tg.disableClosingConfirmation(); } catch (e) {} }
+  }
+  const changed = () => S.filter(st => Math.abs(st.x - st.x0) >= 1 || Math.abs(st.y - st.y0) >= 1 || Math.abs(st.s - st.s0) > 0.001);
+
+  let cur = null;
+  function select(st) {
+    if (cur) { cur.el.classList.remove("sel"); cur.el.style.zIndex = 10 + cur.order; }
+    cur = st;
+    if (st) { st.el.classList.add("sel"); st.el.style.zIndex = 1000; }
+    $("sel").textContent = st ? `✋ ${st.label} · размер ${Math.round(st.s * 100)}%` : "Нажми на стикер, чтобы выбрать";
+    ["minus", "plus", "undo"].forEach(id => $(id).disabled = !st);
+  }
+  const clampS = v => Math.min(MAX, Math.max(MIN, v));
+  function setScale(st, v) { st.s = clampS(v); place(st); select(st); check(); }
+
+  $("minus").onclick = () => cur && setScale(cur, Math.round((cur.s - 0.1) * 20) / 20);
+  $("plus").onclick = () => cur && setScale(cur, Math.round((cur.s + 0.1) * 20) / 20);
+  $("undo").onclick = () => { if (!cur) return; cur.x = cur.x0; cur.y = cur.y0; cur.s = cur.s0; place(cur); select(cur); check(); };
+
+  // ---- жесты: один палец двигает, два — размер
+  const pts = new Map();
+  let drag = null, pinch = null;
+  const toStage = e => { const r = stage.getBoundingClientRect(); return [(e.clientX - r.left) / K, (e.clientY - r.top) / K]; };
+  function pick(p) {
+    // сверху вниз: выбранный, потом по порядку отрисовки
+    const list = [...S].sort((a, b) => (b === cur) - (a === cur) || b.order - a.order);
+    return list.find(st => { const r = rect(st); return p[0] >= r[0] - 6 && p[0] <= r[0] + r[2] + 6 && p[1] >= r[1] - 6 && p[1] <= r[1] + r[3] + 6; });
+  }
+  stage.addEventListener("pointerdown", e => {
+    e.preventDefault();
+    try { stage.setPointerCapture(e.pointerId); } catch (_) {}
+    const p = toStage(e); pts.set(e.pointerId, p);
+    if (pts.size === 1) {
+      const st = pick(p);
+      select(st || null);
+      drag = st ? { st, sx: p[0], sy: p[1], x: st.x, y: st.y } : null;
+      pinch = null;
+    } else if (pts.size === 2 && cur) {
+      const [a, b] = [...pts.values()];
+      pinch = { st: cur, d: Math.hypot(a[0] - b[0], a[1] - b[1]) || 1, s: cur.s }; drag = null;
+    }
+  });
+  stage.addEventListener("pointermove", e => {
+    if (!pts.has(e.pointerId)) return;
+    const p = toStage(e); pts.set(e.pointerId, p);
+    if (pinch && pts.size >= 2) {
+      const [a, b] = [...pts.values()];
+      pinch.st.s = clampS(pinch.s * (Math.hypot(a[0] - b[0], a[1] - b[1]) / pinch.d));
+      place(pinch.st); select(pinch.st); check();
+    } else if (drag) {
+      drag.st.x = Math.round(Math.max(0, Math.min(W, drag.x + p[0] - drag.sx)));
+      drag.st.y = Math.round(Math.max(0, Math.min(H, drag.y + p[1] - drag.sy)));
+      place(drag.st); check();
+    }
+  });
+  const up = e => { pts.delete(e.pointerId); if (pts.size < 2) pinch = null; if (!pts.size) drag = null; };
+  stage.addEventListener("pointerup", up); stage.addEventListener("pointercancel", up);
+  stage.addEventListener("wheel", e => { if (!cur) return; e.preventDefault(); setScale(cur, cur.s * (e.deltaY < 0 ? 1.05 : 0.95)); }, { passive: false });
+
+  $("save").onclick = () => {
+    const m = changed().map(st => [st.idx, Math.round(st.x), Math.round(st.y), Math.round(clampS(st.s) * 100)]);
+    if (!m.length) return;
+    const data = JSON.stringify({ k: "L", s: P.s, m });
+    if (data.length > 4000) { alert("Слишком много изменений за раз — сохрани часть и открой редактор снова."); return; }
+    if (inTg && tg && tg.sendData) { try { tg.disableClosingConfirmation && tg.disableClosingConfirmation(); } catch (e) {} tg.sendData(data); }
+    else alert("Открыто не в Telegram. Вот что ушло бы боту:\n" + data);
+  };
+
+  function start(pics) {
+    if (pics && pics.bg) $("bg").src = pics.bg;
+    S.forEach(st => make(st, pics && pics.im ? pics.im[String(st.idx)] : null));
+    $("load").remove(); fit(); check();
+  }
+  window.addEventListener("resize", fit);
+  fit();
+  if (src) {
+    fetch(src).then(r => { if (!r.ok) throw 0; return r.json(); })
+      .then(start)
+      .catch(() => { $("hint").textContent = "⚠️ Картинки не загрузились — стикеры показаны прямоугольниками с подписями."; start(null); });
+  } else {
+    $("hint").textContent = "Картинки не настроены — стикеры показаны прямоугольниками с подписями.";
+    start(null);
+  }
+})();
+</script>
+</body>
+</html>
